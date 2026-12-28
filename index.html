@@ -109,8 +109,8 @@ h1,h2{font-family:Chonburi,Sarabun,serif;font-weight:400;line-height:1.15;margin
     <dl class="keys">
       <dt>คลิกซ้าย / ลาก</dt><dd>เลือกตัวเดียว / เลือกทั้งกลุ่ม (ดับเบิลคลิกเลือกชนิดเดียวกัน)</dd>
       <dt>คลิกขวา</dt><dd>เดิน โจมตี เก็บของ ซ่อม หรือตั้งจุดรวมพล</dd>
-      <dt>A</dt><dd>เดินพร้อมโจมตีทุกอย่างที่เจอ</dd>
-      <dt>ลูกศร / ขอบจอ / ล้อเมาส์</dt><dd>เลื่อนและซูมกล้อง</dd>
+      <dt>F / G / X</dt><dd>เดินพร้อมโจมตี / ตั้งรับอยู่กับที่ / หยุด</dd>
+      <dt>W A S D</dt><dd>เลื่อนแผนที่ (ใช้ลูกศรหรือชี้ขอบจอก็ได้) หมุนล้อเมาส์เพื่อซูม</dd>
       <dt>Ctrl+1–9</dt><dd>ตั้งกลุ่ม แล้วกด 1–9 เพื่อเรียก</dd>
       <dt>จอสัมผัส</dt><dd>แตะเพื่อเลือกและสั่ง ลากเพื่อเลื่อน จีบสองนิ้วเพื่อซูม</dd>
     </dl>
@@ -161,7 +161,7 @@ const B={
 const UP={dmg:{n:'กระสุนแรงสูง',d:'พลังโจมตีของทุกตัวเพิ่ม 25%',b:150,s:80,t:32},arm:{n:'เกราะเคลือบหนา',d:'ทุกตัวรับความเสียหายน้อยลง 20%',b:150,s:80,t:32}};
 const UT=Object.keys(U),BT=Object.keys(B),QT=[...UT,'up:dmg','up:arm'];
 const def=k=>k.startsWith('up:')?UP[k.slice(3)]:U[k]||B[k];
-const BK=['box','bar','tower','shop','hq'], HOT=['Q','W','E','R','T','Y'];
+const BK=['box','bar','tower','shop','hq'], HOT=['Q','E','R','T','Y','U'];
 const TEAM=[0x5d7a35,0xb23324,0x2f5f9e,0xc4952a,0x6f4c94], TEAM2=[0x3a4f22,0x74190f,0x1b3a66,0x80590f,0x432b5e], TC=['#7be04f','#ff5a3c','#58a8ff','#ffc629','#c995ff'], TN=['เขียว','แดง','น้ำเงิน','เหลือง','ม่วง'];
 /* ME = ฝ่ายของเครื่องนี้, side = พันธมิตรของแต่ละฝ่าย, role = solo | host | client */
 let ME=0,side=[0,1,2,3,4],role='solo',popMax=70;
@@ -545,8 +545,8 @@ const cost=d=>d.b+(d.s?' + '+d.s:'');
 const cmds=()=>{const a=[],m=sel[0];if(!m||m.team!==ME)return a;
  if(m.k==='u'){const w=sel.some(e=>e.type==='mouse');
   if(w)BK.forEach((k,i)=>a.push({c:'b:'+k,k:HOT[i],img:pic[k],d:B[k],no:B[k].need&&!has(ME,B[k].need)}));
-  if(sel.some(e=>e.type!=='mouse'))a.push({c:'amove',k:'A',txt:'บุกโจมตี',tip:'คลิกพื้นเพื่อเดินไปพร้อมโจมตีทุกอย่างที่เจอ'},{c:'hold',k:'D',txt:'ตั้งรับ',tip:'ยืนยิงอยู่กับที่ ไม่ไล่ตาม'});
-  a.push({c:'stop',k:'S',txt:'หยุด',tip:'ยกเลิกคำสั่งทั้งหมด'})}
+  if(sel.some(e=>e.type!=='mouse'))a.push({c:'amove',k:'F',txt:'บุกโจมตี',tip:'คลิกพื้นเพื่อเดินไปพร้อมโจมตีทุกอย่างที่เจอ'},{c:'hold',k:'G',txt:'ตั้งรับ',tip:'ยืนยิงอยู่กับที่ ไม่ไล่ตาม'});
+  a.push({c:'stop',k:'X',txt:'หยุด',tip:'ยกเลิกคำสั่งทั้งหมด'})}
  else if(!m.done)a.push({c:'raze',txt:'ยกเลิก',tip:'ยกเลิกการสร้างและคืนกระดุม 75%'});
  else(m.d.mk||[]).forEach((k,i)=>{if(k.startsWith('up:')&&(P[ME].up[k.slice(3)]||ents.some(e=>e.team===ME&&e.queue&&e.queue.includes(k))))return;a.push({c:'t:'+k,k:HOT[i],img:pic[k],txt:pic[k]?'':def(k).n,d:def(k)})});
  return a};
@@ -627,14 +627,16 @@ const army=()=>pickSel(ents.filter(e=>e.team===ME&&e.k==='u'&&e.type!=='mouse'))
 $('tBox').onclick=()=>setBox(!boxMode);$('tAll').onclick=army;
 addEventListener('keydown',e=>{if(!running)return;const c=e.code;
  if(e.target.tagName==='INPUT')return;if(c==='KeyP'){if(role==='solo')setPause(!paused);return}if(paused)return;
- if(c.startsWith('Arrow')){keys[c]=1;e.preventDefault();return}
+ if(c.startsWith('Arrow')||/^Key[WASD]$/.test(c)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){keys[c]=1;e.preventDefault();return}
  if(c==='Escape'){mode?setMode(null):pickSel([]);return}
  if(c==='Space'){e.preventDefault();const h=ents.find(x=>x.team===ME&&x.type==='hq');if(h){cam.x=h.x;cam.z=h.z+4}return}
  if(c==='F2'){e.preventDefault();army();return}
  if(/^Digit[1-9]$/.test(c)){const n=c[5];if(e.ctrlKey||e.altKey){e.preventDefault();groups[n]=sel.slice();say('ตั้งกลุ่ม '+n+' แล้ว','sel')}else if(groups[n]){const g=groups[n].filter(alive);if(g.length&&g.every(x=>sel.includes(x))&&g.length===sel.length){cam.x=g[0].x;cam.z=g[0].z+4}pickSel(g)}return}
  if(e.ctrlKey||e.metaKey)return;if(c.startsWith('Key'))run(cur.find(o=>o.k===c[3]))});
 addEventListener('keyup',e=>keys[e.code]=0);
-const pan=dt=>{let x=(keys.ArrowRight||0)-(keys.ArrowLeft||0),z=(keys.ArrowDown||0)-(keys.ArrowUp||0);if(inside&&!drag&&!mp.dn){if(mx<8)x=-1;if(mx>W-9)x=1;if(my<6)z=-1;if(my>H-6)z=1}cam.x+=x*cam.d*.85*dt;cam.z+=z*cam.d*.85*dt};
+/* กด W ค้างแล้วกด Ctrl = Ctrl+W ปิดแท็บ จึงถามก่อนออกระหว่างศึก */
+addEventListener('beforeunload',e=>{if(running&&!over){e.preventDefault();e.returnValue=''}});
+const pan=dt=>{const on=(a,b)=>keys[a]||keys[b]?1:0;let x=on('KeyD','ArrowRight')-on('KeyA','ArrowLeft'),z=on('KeyS','ArrowDown')-on('KeyW','ArrowUp');if(inside&&!drag&&!mp.dn){if(mx<8)x=-1;if(mx>W-9)x=1;if(my<6)z=-1;if(my>H-6)z=1}cam.x+=x*cam.d*.85*dt;cam.z+=z*cam.d*.85*dt};
 
 /* ---------- เริ่ม พัก จบ ---------- */
 const setPause=v=>{paused=v;$('bPau').textContent=v?'เล่นต่อ':'พัก';$('msg').textContent=v?'พักเกมอยู่':'';clearTimeout(say.t);$('msg').style.opacity=v?1:0};
